@@ -2,7 +2,7 @@
 
 The Solo Journal is an installable web app (PWA) on Netlify. It gives VIP retainer clients private access to blogs, articles, trainings and downloads that are not published anywhere else. It also has an **Agent Console**: an owner-only page where you can chat with the agents defined in `.claude/agents/` and approve the code changes they propose before anything is committed to GitHub.
 
-These docs are the shared context for the expert agents who will build the app. Read this index first, then the file for your area.
+These docs are the shared context for the expert agents who will build the app. Read this index first, then [expert-roster.md](expert-roster.md) to find your role, then the file for your area.
 
 | # | File | What it covers | Main reader |
 |---|------|----------------|-------------|
@@ -11,6 +11,7 @@ These docs are the shared context for the expert agents who will build the app. 
 | 3 | [03-architecture.md](03-architecture.md) | Static Netlify site, Netlify Functions, Blobs, gating private content, environment variables, repo layout | Architect, back-end |
 | 4 | [04-agent-console.md](04-agent-console.md) | Agent list, chat via the Claude API, propose-then-approve commits to GitHub, security model, long jobs within Netlify's time limits | Back-end, security |
 | 5 | [05-testing-and-accessibility.md](05-testing-and-accessibility.md) | Unit, function and end-to-end tests, PWA checks, WCAG 2.2 AA | QA, accessibility |
+| — | [expert-roster.md](expert-roster.md) | The 17 agents on the team, their jobs, and which skills they share | Orchestrator, meta agent |
 
 ## Decisions already made
 
