@@ -332,6 +332,6 @@ These are the skills the most agents rely on. Keep a single written standard for
 
 ## Next steps
 
-1. The project lead confirms or edits this roster.
-2. `agent-smith` writes one `.claude/agents/<id>.md` per row, using the skills, models and personas above and least-privilege tools, and opens a pull request for review.
-3. The `orchestrator` plans milestone 1: repo scaffold, design system (Sable and Wren), gated library, and PWA basics. The Agent Console is milestone 2, after the security review.
+1. Done: every agent above is a project subagent in `.claude/agents/<id>.md`, and every skill in the catalogue is a project skill in `.claude/skills/<skill-name>/SKILL.md`, wired to its agents through the `skills:` field. Team rules are in `CLAUDE.md`.
+2. The `orchestrator` plans milestone 1: repo scaffold, design system (Sable and Wren), gated library, and PWA basics. The Agent Console is milestone 2, after the security review.
+3. `agent-smith` adds sample evaluation tasks per agent in `.claude/evals/` and tunes prompts from the results.
