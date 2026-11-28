@@ -8,7 +8,7 @@ user-invocable: false
 
 Fields (see `docs/01-use-case-and-content-strategy.md`): `title`, `type` (article | training | download), `pillar` (offer-pricing, marketing-content, sales-client-experience, cash-flow-finance, systems-time, growing-beyond-solo, ai-automation), `summary` (≤160 chars), `published`, `updated`, `tags`; articles `reading_minutes`; trainings `lessons`; downloads `file`, `file_type`, `file_size_kb`.
 
-- Schemas in `src/content/config.ts` (zod). Required fields fail the build when missing.
+- Schemas in `src/content.config.ts` (zod; Astro's current location per https://docs.astro.build/en/guides/content-collections/). See `knowledge/frontend-engineer/examples/content-schema.mjs`. Required fields fail the build when missing.
 - Slugs: lowercase, hyphenated, stable. Never rename a published slug without a redirect.
 - Add a field only with a clear use on a screen; tell the frontend-engineer and content-editor.
 

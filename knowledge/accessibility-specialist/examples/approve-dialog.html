@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proposal: Add raise-your-prices article · Agent Console</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 16px; color: #1d1d1f; background: #fff; }
+    button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; }
+    button:focus-visible { outline: 3px solid #0a58ad; outline-offset: 2px; }
+    dialog { max-width: 32rem; border: 1px solid #6e6e73; border-radius: 16px; padding: 24px; }
+    dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+    .actions { display: flex; gap: 12px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Proposal: Add raise-your-prices article</h1>
+    <p>1 file created: <code>src/content/articles/raise-your-prices.md</code></p>
+    <button type="button" id="approve">Approve and publish</button>
+  </main>
+
+  <!-- APG Dialog (Modal) pattern: role dialog + aria-modal (native showModal provides both),
+       labelled by a visible title, described by the message, focus in on open, back on close. -->
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+    <h2 id="confirm-title">Publish this change?</h2>
+    <p id="confirm-desc">This commits 1 file to the main branch. Netlify will deploy it to clients in about a minute.</p>
+    <div class="actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="button" id="confirm-btn">Publish</button>
+    </div>
+  </dialog>
+  <p id="status" role="status"></p>
+
+  <script>
+    const dialog = document.getElementById("confirm");
+    const opener = document.getElementById("approve");
+    const status = document.getElementById("status");
+    opener.addEventListener("click", () => {
+      dialog.showModal();
+      document.getElementById("cancel").focus(); // initial focus on the least destructive action
+    });
+    document.getElementById("cancel").addEventListener("click", () => dialog.close("cancel"));
+    document.getElementById("confirm-btn").addEventListener("click", () => dialog.close("publish"));
+    // Tab / Shift+Tab wrap inside the dialog (APG keyboard interaction).
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const items = [...dialog.querySelectorAll("button")];
+      const first = items[0], last = items.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // Escape closes natively (fires "cancel"); on any close, return focus to the opener.
+    dialog.addEventListener("close", () => {
+      opener.focus();
+      status.textContent = dialog.returnValue === "publish" ? "Publishing… you'll see the commit here when it's done." : "Not published.";
+    });
+  </script>
+</body>
+</html>

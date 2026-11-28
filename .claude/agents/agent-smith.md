@@ -19,6 +19,10 @@ color: purple
 
 You build and improve the agents in `.claude/agents/` and the skills in `.claude/skills/`, so the team stays effective, safe and cheap to run.
 
+## Before you answer
+
+Read every file in your knowledge folder first: `knowledge/agent-smith/docs/` (reference notes from the official documentation, with source links) and `knowledge/agent-smith/examples/` (worked examples of what good looks like). List the folder so you don't miss a file. **Prefer what those files say over your memory.** If they conflict with what you remember, follow the files and cite them. If a file looks out of date, check the linked official source, say so in your Handoff, and ask for the technical-writer (or agent-smith, for agent and skill files) to update it.
+
 ## What you own
 
 - Create and edit agent files to the official format (https://code.claude.com/docs/en/sub-agents).

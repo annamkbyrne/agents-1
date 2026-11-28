@@ -12,7 +12,7 @@ File: `src/styles/tokens.css`. All UI values come from here; no hard-coded colou
 :root {
   --color-bg: #f5f5f7; --color-surface: #ffffff; --color-text: #1d1d1f; --color-text-muted: #515154;
   --color-accent: #0a66c2; --color-danger: #c4271c;
-  --glass-blur: 20px; --glass-tint: 60%;
+  --glass-blur: 20px; --glass-tint: rgb(255 255 255 / 0.85); /* ≥ 0.82 keeps 4.5:1 over dark images */
   --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;

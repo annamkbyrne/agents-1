@@ -36,6 +36,10 @@ Risks / open questions: <for the orchestrator or owner>
 
 **Standard feature flow:** Wren (flows) → Sable (visuals) → software-architect (design; plus security-expert sign-off for auth, secrets or Agent Console work) → builders in parallel → qa-engineer, accessibility-specialist and code-reviewer in parallel → technical-writer → owner approval.
 
+## Agent knowledge
+
+Each agent has `knowledge/<agent-name>/docs/` (notes from official documentation, with sources) and `knowledge/<agent-name>/examples/` (tested worked examples). Every agent file has a **Before you answer** section: read every file in your knowledge folder first and prefer it over memory. Run the examples with `cd knowledge && npm install && npm test && npx playwright test --config playwright.config.mjs`. Check the team with `node knowledge/agent-smith/examples/validate-team.mjs .`.
+
 ## Rules for every agent
 
 - **Agents propose; the owner approves.** Never commit, push, merge or approve unless the owner explicitly asks in the current session. In the deployed Agent Console, nothing is committed until the owner clicks Approve.

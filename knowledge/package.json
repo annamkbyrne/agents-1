@@ -1,0 +1,16 @@
+{
+  "name": "solo-journal-knowledge-examples",
+  "private": true,
+  "type": "module",
+  "description": "Runs the worked examples in knowledge/*/examples to prove they work.",
+  "scripts": {
+    "test": "node --test */examples/*.test.mjs",
+    "test:browser": "playwright test --config playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

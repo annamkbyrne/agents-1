@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Library · The Solo Journal</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    html { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px); } /* WCAG 2.4.11: focus not hidden by the bar */
+    body { margin: 0; font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; color: var(--color-text); background: var(--color-bg); }
+    main { padding: var(--space-4); padding-bottom: calc(64px + env(safe-area-inset-bottom) + var(--space-8)); max-width: 68ch; }
+    h1 { font-size: var(--text-large-title); line-height: 41px; margin: var(--space-6) 0 var(--space-4); }
+    .card { display: block; background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-3);
+            color: var(--color-text); text-decoration: none; min-height: var(--target-min); }   /* content layer: solid, not glass */
+    .card:focus-visible, .tab:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+    /* Controls layer: glass tab bar floating above content (HIG Tab bars + Materials). */
+    nav.tabbar { position: fixed; left: var(--space-3); right: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+                 display: flex; justify-content: space-around; border-radius: var(--radius-lg); border: 1px solid var(--glass-border);
+                 background: var(--color-surface); }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      nav.tabbar { background: var(--glass-tint); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%); }
+    }
+    @media (prefers-reduced-transparency: reduce) { nav.tabbar { background: var(--color-surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+    .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: var(--target-min); min-height: 56px;
+           padding: 0 var(--space-3); color: var(--color-text); text-decoration: none; font-size: var(--text-footnote); font-weight: 600; }
+    .tab[aria-current="page"] { color: var(--color-accent); }
+    .tab svg { width: 24px; height: 24px; }
+    @media (prefers-reduced-motion: no-preference) { .card { transition: transform 150ms ease-out; } .card:active { transform: scale(0.98); } }
+  </style>
+</head>
+<body>
+  <main id="main">
+    <h1>Library</h1>
+    <a class="card" href="#">Raise your prices without losing clients</a>
+    <a class="card" href="#">A 13-week cash-flow plan</a>
+    <a class="card" href="#">Your first contractor brief</a>
+    <a class="card" href="#">Weekly CEO-day planner</a>
+    <a class="card" href="#">Automate your inbox in an afternoon</a>
+    <a class="card" href="#">Discovery-call script</a>
+    <a class="card" href="#">30-day content calendar</a>
+    <a class="card" href="#" id="last-card">Prompt library for marketing</a>
+  </main>
+  <!-- Tab bar = navigation only, with labels (HIG). Icons are decorative. -->
+  <nav class="tabbar" aria-label="Main">
+    <a class="tab" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Home</a>
+    <a class="tab" href="#" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Library</a>
+    <a class="tab" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+    <a class="tab" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 15-4 16 0"/></svg>Account</a>
+  </nav>
+</body>
+</html>
