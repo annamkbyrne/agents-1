@@ -11,6 +11,7 @@ These docs are the shared context for the expert agents who will build the app. 
 | 3 | [03-architecture.md](03-architecture.md) | Static Netlify site, Netlify Functions, Blobs, gating private content, environment variables, repo layout | Architect, back-end |
 | 4 | [04-agent-console.md](04-agent-console.md) | Agent list, chat via the Claude API, propose-then-approve commits to GitHub, security model, long jobs within Netlify's time limits | Back-end, security |
 | 5 | [05-testing-and-accessibility.md](05-testing-and-accessibility.md) | Unit, function and end-to-end tests, PWA checks, WCAG 2.2 AA | QA, accessibility |
+| — | [agent-brains.md](agent-brains.md) | Each agent's model, first name and personality | Owner, agent-smith |
 | — | [expert-roster.md](expert-roster.md) | The 17 agents on the team, their jobs, and which skills they share | Orchestrator, meta agent |
 
 ## Decisions already made

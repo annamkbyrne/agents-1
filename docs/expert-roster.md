@@ -74,7 +74,7 @@ This roster lists every expert (agent) needed to design, build, test and deploy 
 
 ## Role details
 
-Suggested `model` values use the mapping in [04-agent-console.md](04-agent-console.md) (`opus` → `claude-opus-5-5`, `sonnet` → `claude-sonnet-5-5`, `haiku` → `claude-haiku-5-5`). Skill ids link to the [skills catalogue](#skills-catalogue).
+Models and names are explained in [agent-brains.md](agent-brains.md). Model values use the mapping in [04-agent-console.md](04-agent-console.md) (`opus` → `claude-opus-5-5`, `sonnet` → `claude-sonnet-5-5`, `haiku` → `claude-haiku-5-5`). Skill ids link to the [skills catalogue](#skills-catalogue).
 
 ### 1. `orchestrator`: Orchestrator
 **Job:** Runs the team: turns the lead's goals into tasks, assigns them to the right expert, tracks progress and decides when work is done.
@@ -84,7 +84,7 @@ Suggested `model` values use the mapping in [04-agent-console.md](04-agent-conso
 
 ### 2. `agent-smith`: Meta agent
 **Job:** Builds, tests and improves the other agents' definition files, prompts, tools and models.
-**Model:** opus
+**Model:** sonnet
 **Skills:** `agent-definition-authoring`, `prompt-engineering`, `claude-model-selection`, `least-privilege-tooling`, `agent-evaluation`, `claude-api`, `repo-conventions`, `docs-literacy`
 **Notes:** It is the only agent that proposes changes to `.claude/agents/`. Those paths are on the Agent Console deny-list, so its changes go through a normal pull request reviewed by the owner.
 
@@ -95,7 +95,7 @@ Suggested `model` values use the mapping in [04-agent-console.md](04-agent-conso
 
 ### 4. `api-integration-expert`: API integration expert
 **Job:** Owns every external API contract: the Claude API, Claude Code agent format, GitHub REST and Netlify APIs, including versions, errors, retries and limits.
-**Model:** opus
+**Model:** sonnet
 **Skills:** `claude-api`, `claude-streaming`, `claude-tool-use`, `claude-code-agents-format`, `claude-model-selection`, `github-rest-api`, `github-git-data-api`, `fine-grained-tokens`, `api-error-handling`, `rate-limit-handling`, `api-mocking`, `netlify-functions`, `typescript`, `docs-literacy`
 
 ### 5. `pwa-mobile-expert`: Mobile / PWA expert
@@ -147,7 +147,7 @@ Suggested `model` values use the mapping in [04-agent-console.md](04-agent-conso
 
 ### 14. `content-strategist`: Content strategist (added)
 **Job:** Plans the library: the seven content pillars, the calendar and what each VIP client needs next.
-**Model:** opus
+**Model:** sonnet
 **Skills:** `solo-business-expertise`, `content-strategy`, `editorial-calendar`, `content-modeling`, `user-research`, `analytics-and-metrics`, `research-with-sources`
 
 ### 15. `content-editor`: Content editor / writer (added)
@@ -162,7 +162,7 @@ Suggested `model` values use the mapping in [04-agent-console.md](04-agent-conso
 
 ### 17. `technical-writer`: Technical writer (added)
 **Job:** Keeps `docs/`, the README, runbooks and the owner's how-to guides accurate and current.
-**Model:** haiku (sonnet for large rewrites)
+**Model:** haiku
 **Skills:** `technical-writing`, `decision-records`, `markdown-front-matter`, `research-with-sources`, `docs-literacy`, `repo-conventions`, `progress-reporting`
 
 ## Skills catalogue
