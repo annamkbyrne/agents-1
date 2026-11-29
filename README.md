@@ -1,5 +1,8 @@
 # The Solo Journal
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/8870c4d5-66ca-43f3-bdce-ce935a8f2db5/deploy-status)](https://app.netlify.com/projects/agents-1/deploys)
+
+
 The Solo Journal is an installable web app (a PWA) for VIP retainer clients. It gives each client private blogs, articles, trainings and downloads that are not published anywhere else.
 
 The owner also has an **Agent Console**. It is an owner-only page where the owner chats with the team's AI agents and approves the code changes they propose. Nothing is committed to GitHub until the owner clicks **Approve** and enters the password again.
