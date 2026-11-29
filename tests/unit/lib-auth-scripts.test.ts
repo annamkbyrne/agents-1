@@ -88,7 +88,7 @@ describe("scripts/check-build-env.mjs (ST-44)", () => {
   test("clean env passes; each secret name fails; messages carry names, never values", () => {
     expect(checkBuildEnv({ PATH: "/bin", NODE_VERSION: "24" })).toEqual([]);
     for (const name of SECRET_NAMES) {
-      const problems = checkBuildEnv({ [name]: "super-real-value-123" });
+      const problems = checkBuildEnv({ [name]: "super-real-value-123" }, { strict: true });
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain(name);
       expect(problems[0]).not.toContain("super-real-value-123");
@@ -96,18 +96,24 @@ describe("scripts/check-build-env.mjs (ST-44)", () => {
     expect(checkBuildEnv({ GITHUB_TOKEN: "" })).toEqual([]);
   });
   test("fake mode allows fake values only; public-prefixed secrets and build hooks fail", () => {
-    expect(checkBuildEnv({ GITHUB_TOKEN: "github_pat_FAKE_0002" }, { fake: true })).toEqual([]);
-    expect(checkBuildEnv({ GITHUB_TOKEN: "github_pat_11REAL" }, { fake: true })).toHaveLength(1);
+    expect(checkBuildEnv({ GITHUB_TOKEN: "github_pat_FAKE_0002" }, { fake: true, strict: true })).toEqual([]);
+    expect(checkBuildEnv({ GITHUB_TOKEN: "github_pat_11REAL" }, { fake: true, strict: true })).toHaveLength(1);
     expect(checkBuildEnv({ PUBLIC_KEY: "sk-ant-abc" })).toHaveLength(1);
     expect(checkBuildEnv({ VITE_X: "-----BEGIN PRIVATE KEY-----" })).toHaveLength(1);
-    expect(checkBuildEnv({ DEPLOY_BUILD_HOOK_URL: "https://api.netlify.com/build_hooks/abc" })).toHaveLength(1);
+    expect(checkBuildEnv({ DEPLOY_BUILD_HOOK_URL: "https://api.netlify.com/build_hooks/abc" }, { strict: true })).toHaveLength(1);
   });
   test("CLI exits non-zero naming the variable, zero when clean", () => {
     const run = (env: Record<string, string>, args: string[] = []) => spawnSync("node", ["scripts/check-build-env.mjs", ...args], { env: { PATH: process.env.PATH!, ...env }, encoding: "utf8" });
-    const bad = run({ GITHUB_TOKEN: "ghp_notarealtokenvalue" });
+    // Strict mode (plans with scoped variables): a visible secret fails the build.
+    const bad = run({ GITHUB_TOKEN: "ghp_notarealtokenvalue" }, ["--strict"]);
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain("GITHUB_TOKEN");
     expect(bad.stderr + bad.stdout).not.toContain("ghp_notarealtokenvalue");
+    // Default (Netlify free plan, no scopes): a visible secret is a warning, naming it but never its value.
+    const warn = run({ GITHUB_TOKEN: "ghp_notarealtokenvalue" });
+    expect(warn.status).toBe(0);
+    expect(warn.stderr).toContain("GITHUB_TOKEN");
+    expect(warn.stderr + warn.stdout).not.toContain("ghp_notarealtokenvalue");
     expect(run({}).status).toBe(0);
     expect(run({ SESSION_SECRET: "fake-session-secret-0003-at-least-32-chars" }, ["--fake"]).status).toBe(0);
   });

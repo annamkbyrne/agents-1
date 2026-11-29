@@ -15,7 +15,8 @@
     "security:scan": "npm run test:dist",
     "scan:functions": "node scripts/scan-function-secrets.mjs .",
     "guard:env": "node scripts/check-build-env.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "scan:secret-values": "node scripts/scan-secret-values.mjs ."
   },
   "dependencies": {
     "astro": "7.4.13",

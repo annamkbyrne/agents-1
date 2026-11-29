@@ -99,11 +99,15 @@ Source for the file-based settings: [Netlify: file-based configuration](https://
 
 ## Step 4: Add the environment variables
 
-Add each variable below in **Site configuration → Environment variables**. Set the **scope** and the **secret** flag exactly as shown. Netlify UI labels may vary.
+Add each variable below in **Project configuration → Environment variables → Add a variable**. Netlify UI labels may vary.
+
+> **On Netlify's free plan, Specific scopes is locked ("Upgrade to unlock").** Leave every variable on **All scopes**. That's fine: the build then warns that secrets are visible to it, and a scan after the build (`scan:secret-values`) fails the deploy if any secret value ends up in the public site or the function code. Always tick **Contains secret values** on secrets: that turns on Netlify's own secret scanning of the build output too.
+>
+> If you upgrade to a plan with scopes, give secrets the **Functions** scope only and add the variable `SJ_STRICT_BUILD_ENV` = `1`, so the build fails again if a secret is ever visible to it.
 
 ### 4a. Secrets
 
-Scope **Functions only**, marked **secret**. Do not tick Builds or Post processing.
+Tick **Contains secret values**. Scope: **All scopes** on the free plan (or **Functions only** on a plan with scopes).
 
 | Variable | Value |
 |---|---|
@@ -120,9 +124,9 @@ Scope **Functions only**, marked **secret**. Do not tick Builds or Post processi
 | `GITHUB_REPO` | Functions | `annamkbyrne/agents-1` |
 | `GITHUB_BRANCH` | Functions | `main` |
 | `AGENT_DAILY_TOKEN_BUDGET` | Functions | `200000` (the default). See Step 5 before you change it. |
-| `SITE_URL` | **Builds and Functions** | Your site's own address, for example `https://your-site.netlify.app` or your custom domain. Use the exact address visitors type. |
+| `SITE_URL` | **All scopes** (or Builds and Functions) | Your site's own address, for example `https://your-site.netlify.app` or your custom domain. Use the exact address visitors type. |
 
-`SITE_URL` needs both scopes because the build checks that it is present (a production build fails without it), and the functions use it to allow requests from your own site only.
+`SITE_URL` must reach both the build and the functions, because the build checks that it is present (a production build fails without it), and the functions use it to allow requests from your own site only.
 
 ### 4c. Deploy contexts: keep previews apart from production
 
@@ -137,7 +141,7 @@ If your Netlify plan doesn't let you give a variable a different value per deplo
 
 - `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN`. These are for your own shell, used in Step 7 only. Putting them in Netlify would let the build see them.
 
-**Check it worked:** the list has 9 variables for production (5 secrets, `GITHUB_REPO`, `GITHUB_BRANCH`, `AGENT_DAILY_TOKEN_BUDGET`, `SITE_URL`). Each secret shows the Functions scope only, and is marked secret. The build check in Step 6 confirms the rest.
+**Check it worked:** the list has 9 variables for production (5 secrets, `GITHUB_REPO`, `GITHUB_BRANCH`, `AGENT_DAILY_TOKEN_BUDGET`, `SITE_URL`). Each secret is marked secret (and has the Functions scope only, if your plan has scopes). The build check in Step 6 confirms the rest.
 
 Sources: [Environment variables for functions](https://docs.netlify.com/build/functions/environment-variables/) (the Functions scope, and `netlify.toml` variables not being available to functions).
 
@@ -226,7 +230,7 @@ Sources: [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify
 
 These are the manual checks from the threat model (section 5.10). Do all five before you send any client an access code.
 
-- **M-01: secrets are Functions only.** In Netlify, each secret has the **Functions** scope only, and is marked secret.
+- **M-01: secrets are protected.** Each secret is marked **Contains secret values**. On a plan with scopes, each also has the **Functions** scope only and `SJ_STRICT_BUILD_ENV=1` is set. On the free plan, the latest deploy log shows `Secret value scan: clean`.
 - **M-02: the GitHub token is narrow.** Fine-grained, this repository only, Contents read and write only, no Workflows, 90-day expiry, and a calendar reminder exists.
 - **M-03: the spend limits are set.** The Claude Console has a monthly spend limit. On GitHub, the ruleset for `main` blocks force pushes and deletion.
 - **M-04: previews are separate.** The deploy-preview values for `SESSION_SECRET`, `OWNER_PASSWORD_HASH` and `CLIENT_ACCESS_CODES_HASH` differ from production, and previews have no `GITHUB_TOKEN`. If your plan can't do this, note it and ask the security expert before you go live.
@@ -277,7 +281,9 @@ Approve commits straight to `main`, and Netlify then publishes the change to the
 
 The build prints the variable **names** that are wrong. It never prints values.
 
-- **`X is set in the build environment (set its scope to Functions only)`**: the secret `X` also has the Builds scope. Open the variable in Netlify, untick **Builds**, keep **Functions**, save, then trigger a deploy.
+- **`Build environment guard warning: X is visible to the build`**: expected on the free plan. It's a warning, not a failure.
+- **`X is visible to the build (set its scope to Functions only)`**: only appears when `SJ_STRICT_BUILD_ENV=1`. Untick **Builds** on `X`, keep **Functions**, save, then trigger a deploy.
+- **`Secret value scan FAILED … X in dist/…`**: a secret's value got into the public site or function code. Don't publish. Find which page or file prints it (the message names the file), remove that, rotate the secret `X`, then deploy again.
 - **`SITE_URL is missing in a production build`**: add `SITE_URL` with the **Builds** and **Functions** scopes (Step 4b), then trigger a deploy.
 - **`… looks like a secret in a public-prefixed variable`** or **`… (a build hook URL) is set in the build environment`**: remove that variable from the build. Don't rename it to get past the check.
 

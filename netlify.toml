@@ -11,7 +11,7 @@
   #  3. astro build (agents index, search index, SW stamp)
   #  4. function/edge source scan (Ward M1): netlify/** incl. _generated/agents.json
   #  5. dist scans: secrets, prompt leak, private-content leak, CSP compliance (tests/dist)
-  command = "node scripts/check-build-env.mjs && npm run typecheck && npm test && npm run build && npm run scan:functions && npm run security:scan"
+  command = "node scripts/check-build-env.mjs && npm run typecheck && npm test && npm run build && npm run scan:secret-values && npm run scan:functions && npm run security:scan"
   publish = "dist"
   edge_functions = "netlify/edge-functions"
 
