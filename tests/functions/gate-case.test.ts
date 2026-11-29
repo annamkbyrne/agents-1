@@ -6,7 +6,7 @@ import { FAKE_SESSION_SECRET } from "../helpers/env.ts";
 
 type GateCtx = Parameters<typeof gate>[1];
 const stub = (secret: string | undefined) => {
-  (globalThis as Record<string, unknown>).Netlify = { env: { get: (k: string) => (k === "SESSION_SECRET" ? secret : undefined) } };
+  (globalThis as Record<string, unknown>).Netlify = { env: { get: (k: string) => (k === "SESSION_SECRET" ? secret : k === "SJ_GATE" ? "on" : undefined) } };
 };
 afterEach(() => { delete (globalThis as Record<string, unknown>).Netlify; });
 

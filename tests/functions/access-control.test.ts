@@ -166,7 +166,7 @@ describe("ST-07 download.mts access", () => {
 
 describe("ST-05 edge gate", () => {
   const stub = (secret: string | undefined) => {
-    (globalThis as Record<string, unknown>).Netlify = { env: { get: (k: string) => (k === "SESSION_SECRET" ? secret : undefined) } };
+    (globalThis as Record<string, unknown>).Netlify = { env: { get: (k: string) => (k === "SESSION_SECRET" ? secret : k === "SJ_GATE" ? "on" : undefined) } };
   };
   const call = async (path: string, claim?: string) => {
     const ctx = fakeContext({ cookies: claim ? { [ROLE_COOKIE]: claim } : {} });

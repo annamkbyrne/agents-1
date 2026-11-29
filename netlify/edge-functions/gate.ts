@@ -68,7 +68,18 @@ export function isGatedPath(pathname: string): boolean {
   return /^\/(library|console)/.test(decodedPath(pathname));
 }
 
+/**
+ * The gate is OFF unless the environment variable SJ_GATE is "on". Off by default because the owner
+ * protects the site with their own auth (Supabase + Google); with the gate off every page is public.
+ * Server functions still check sessions themselves (requireRole), so the Agent Console API stays closed.
+ */
+export function gateEnabled(): boolean {
+  const env = (globalThis as { Netlify?: { env: { get(k: string): string | undefined } } }).Netlify?.env;
+  return env?.get("SJ_GATE")?.trim().toLowerCase() === "on";
+}
+
 export default async function gate(request: Request, context: Context): Promise<Response> {
+  if (!gateEnabled()) return context.next(); // public site: no redirects, no cookie checks
   const url = new URL(request.url);
   // M3: Netlify's path matching case-sensitivity could not be confirmed from the docs (offline), so the
   // function is declared on "/*" and decides itself. Public paths go straight to context.next() (no crypto, no header work).
