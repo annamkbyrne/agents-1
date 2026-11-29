@@ -46,7 +46,9 @@ export function readEnv(source: Record<string, string | undefined> = process.env
   }
   const budget = Number.parseInt(source.AGENT_DAILY_TOKEN_BUDGET ?? "", 10);
   let siteUrl: string | undefined;
-  const rawSite = nonEmpty(source.SITE_URL);
+  // SITE_URL wins. Fallback: Netlify's read-only URL (the site's main production address, set by the platform,
+  // never taken from a request). Set SITE_URL explicitly when a custom domain is added.
+  const rawSite = nonEmpty(source.SITE_URL) ?? nonEmpty(source.URL);
   if (rawSite) {
     try {
       const u = new URL(rawSite);

@@ -25,8 +25,11 @@ export function checkBuildEnv(env, { fake = false } = {}) {
     }
     if (/BUILD_HOOK/i.test(name) && v !== "") problems.push(`${name} (a build hook URL) is set in the build environment`);
   }
-  // Production builds need SITE_URL (CSRF allow-list origin, job callbacks). It is not a secret: scope Builds + Functions.
-  if (env.CONTEXT === "production" && !(typeof env.SITE_URL === "string" && env.SITE_URL.trim() !== "")) {
+  // Production builds need a canonical origin (CSRF allow-list origin, job callbacks). SITE_URL wins; otherwise
+  // Netlify's own read-only URL (the site's main address, set by the platform, never from a request) is used.
+  // SITE_URL is not a secret: scope Builds + Functions. Set it when you add a custom domain.
+  const present = (v) => typeof v === "string" && v.trim() !== "";
+  if (env.CONTEXT === "production" && !present(env.SITE_URL) && !present(env.URL)) {
     problems.push("SITE_URL is missing in a production build (set it in the Netlify UI, scopes Builds and Functions)");
   }
   return problems;

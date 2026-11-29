@@ -23,6 +23,8 @@ describe("readEnv", () => {
     expect(readEnv(fakeEnvSource({ AGENT_DAILY_TOKEN_BUDGET: "50000" })).AGENT_DAILY_TOKEN_BUDGET).toBe(50000);
     expect(readEnv(fakeEnvSource({ SITE_URL: "https://x.example/some/path" })).SITE_URL).toBe("https://x.example");
     expect(readEnv(fakeEnvSource({ SITE_URL: "http://x.example" })).SITE_URL).toBeUndefined();
+    expect(readEnv(fakeEnvSource({ SITE_URL: undefined, URL: "https://y.netlify.app" })).SITE_URL).toBe("https://y.netlify.app");
+    expect(readEnv(fakeEnvSource({ SITE_URL: "https://x.example", URL: "https://y.netlify.app" })).SITE_URL).toBe("https://x.example");
   });
   test("a malformed client list fails closed; bad entries are dropped", () => {
     expect(readEnv({ ...fakeEnvSource(), CLIENT_ACCESS_CODES_HASH: "{oops" }).CLIENT_ACCESS_CODES_HASH).toEqual({});
