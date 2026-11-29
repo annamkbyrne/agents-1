@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] },
+  "include": ["src", "netlify", "scripts", "tests", "*.ts"],
+  "exclude": ["dist", "knowledge", "node_modules"]
+}

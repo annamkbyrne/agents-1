@@ -1,0 +1,17 @@
+{
+  "status": 429,
+  "headers": {
+    "request-id": "req_test_spend"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "rate_limit_error",
+      "message": "Spend limit reached",
+      "details": {
+        "error_code": "enforced_spend_limit_reached"
+      }
+    },
+    "request_id": "req_test_spend"
+  }
+}

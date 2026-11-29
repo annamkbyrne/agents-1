@@ -1,0 +1,79 @@
+---
+// Saved tab. Rows are filled from IndexedDB in the browser (src/lib/saved-page.ts), so this page has no private content of its own.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Button from "../../components/Button.astro";
+import EmptyState from "../../components/EmptyState.astro";
+---
+
+<BaseLayout title="Saved" active="saved">
+  <h1>Saved</h1>
+
+  <p id="saved-loading" class="muted">Loading…</p>
+  <div id="saved-error" hidden>
+    <p>We couldn't read your saved items. Try again.</p>
+    <Button id="saved-retry" variant="secondary">Try again</Button>
+  </div>
+  <EmptyState id="saved-empty" hidden>
+    No saved items yet. Browse the library.
+    <Button slot="action" href="/library/">Browse the library</Button>
+  </EmptyState>
+
+  <ul id="saved-list" class="list-plain"></ul>
+  <p id="saved-storage" class="muted" hidden></p>
+
+  <template id="saved-row">
+    <li class="row">
+      <div>
+        <p class="kind muted"></p>
+        <p class="title"><a href="/library/"></a></p>
+        <p class="size muted"></p>
+      </div>
+      <Button variant="secondary" type="button">Remove</Button>
+    </li>
+  </template>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-body">
+    <h2 id="remove-title">Remove from this phone?</h2>
+    <p id="remove-body"><strong id="remove-item-title"></strong><br />You can save it again when you're online.</p>
+    <div class="dialog-actions">
+      <Button variant="secondary" data-close autofocus>Cancel</Button>
+      <Button id="remove-confirm" variant="danger">Remove</Button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import { initSaved } from "../../lib/saved-page.ts";
+  void initSaved();
+</script>
+
+<style>
+  .muted,
+  .kind,
+  .size {
+    color: var(--color-text-muted);
+    margin: 0;
+    font-size: var(--text-callout);
+  }
+  .kind {
+    font-size: var(--text-footnote);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .title {
+    margin-block: var(--space-1);
+    font-weight: 600;
+  }
+  #saved-storage {
+    margin-block-start: var(--space-4);
+  }
+</style>

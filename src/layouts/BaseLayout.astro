@@ -1,0 +1,120 @@
+---
+// Shared app shell: skip link, landmarks, one polite status and one assertive alert region,
+// offline banner, tab bar, Help link. No inline scripts or styles (CSP has no 'unsafe-inline').
+// Login pages do NOT use this layout (threat model R10); console pages don't either.
+import "../styles/tokens.css";
+import "../styles/glass.css";
+import "../styles/base.css";
+import TabBar from "../components/TabBar.astro";
+import type { Tab } from "../components/TabBar.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: Tab;
+  /** Home and Library show a large title; detail pages show their own h1. */
+  noindex?: boolean;
+}
+const { title, description = "Private resources for VIP clients.", active, noindex = true } = Astro.props;
+const fullTitle = title === "The Solo Journal" ? title : `${title} · The Solo Journal`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="sj-status" role="status" class="sr-only"></div>
+    <div id="sj-alert" role="alert" class="sr-only"></div>
+
+    <div class="shell">
+      <header class="app-header">
+        <p class="brand">The Solo Journal</p>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="offline-banner" class="banner" hidden>
+          <span aria-hidden="true">&#9888;</span>
+          You're offline. Saved items are still available.
+        </div>
+        <slot />
+      </main>
+      <footer class="app-footer">
+        <a class="help-link" href="/library/account/#help">Help</a>
+      </footer>
+    </div>
+    <TabBar active={active} />
+
+    <script>
+      import "../lib/shell.ts";
+      import "../scripts/sw-register.ts";
+      import "../scripts/install-hint.ts";
+    </script>
+  </body>
+</html>
+
+<style>
+  .shell {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+    /* Room for the fixed tab bar plus the home indicator. */
+    padding-block-end: calc(var(--target-min) + var(--space-8) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+  }
+  .app-header {
+    padding-block: var(--space-4) var(--space-2);
+  }
+  .brand {
+    margin: 0;
+    font-size: var(--text-footnote);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  main {
+    display: block;
+    padding-block: var(--space-2) var(--space-6);
+  }
+  .banner {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    margin-block-end: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-text-muted);
+    font-size: var(--text-callout);
+  }
+  .banner[hidden] {
+    display: none;
+  }
+  .app-footer {
+    padding-block: var(--space-4);
+  }
+  .help-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+  @media (min-width: 768px) {
+    /* Same items, same order, as a left sidebar (TabBar is 8.5rem wide). */
+    .shell {
+      margin-inline-start: 8.5rem;
+      max-inline-size: 52rem;
+      padding-inline: var(--space-8);
+      padding-block-end: var(--space-8);
+    }
+  }
+</style>

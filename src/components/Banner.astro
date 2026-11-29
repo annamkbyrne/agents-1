@@ -1,0 +1,58 @@
+---
+// In-page notice. Not a live region by itself: announcements go through the shell's
+// #sj-status and #sj-alert regions (src/lib/shell.ts). Every tone has a text marker.
+interface Props {
+  tone?: "info" | "warning" | "danger";
+  id?: string;
+  hidden?: boolean;
+}
+const { tone = "info", id, hidden } = Astro.props;
+const marker = { info: "i", warning: "!", danger: "!" }[tone];
+---
+
+<div class={`notice notice-${tone}`} id={id} hidden={hidden}>
+  <span class="marker" aria-hidden="true">{marker}</span>
+  <div><slot /></div>
+</div>
+
+<style>
+  .notice {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    margin-block-end: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+    background: var(--color-surface);
+  }
+  .notice[hidden] {
+    display: none;
+  }
+  .notice-danger {
+    border-color: var(--color-danger);
+  }
+  .notice-warning {
+    border-color: var(--color-text-muted);
+  }
+  .marker {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: var(--text-footnote);
+    border: 2px solid currentColor;
+  }
+  .notice-danger .marker {
+    color: var(--color-danger);
+  }
+  .notice-info .marker {
+    color: var(--color-accent);
+  }
+  div > :global(p:last-child) {
+    margin-block-end: 0;
+  }
+</style>

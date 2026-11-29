@@ -1,0 +1,110 @@
+/* Design tokens for The Solo Journal (Sable). Named by purpose, not hue (HIG: Color).
+   Every colour has a light, dark and increased-contrast value (HIG: "supply light and dark
+   variants, and an increased contrast option"). Contrast is asserted by tests/unit/contrast.test.ts.
+   Rules for this file:
+   - Colour tokens are plain hex or rgb(r g b / a), or var(--other). No nested braces inside the
+     :root blocks, and one :root per @media block, so the test parser and the knowledge example
+     parser can both read it.
+   - Status colours always travel with an icon and a text label in components (never colour alone).
+   - Muted text is never placed on glass (dark-mode muted fails 4.5:1 over a white photo). */
+:root {
+  /* Surfaces and text */
+  --color-bg: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #ebebf0;               /* fills: agent bubble, secondary button, code */
+  --color-text: #1d1d1f;
+  --color-text-muted: #515154;
+  --color-border-strong: #8a8a8e;           /* input and control outlines, 3:1 on bg and surface */
+  --color-separator: rgb(60 60 67 / 0.29);  /* decorative hairlines only, never the sole boundary of a control */
+  --color-scrim: rgb(0 0 0 / 0.4);          /* behind dialogs and sheets */
+
+  /* Actions */
+  --color-accent: #0a58ad;
+  --color-accent-pressed: #084a91;
+  --color-on-accent: #ffffff;
+  --color-danger: #b3261e;
+  --color-danger-pressed: #8f1c16;
+  --color-on-danger: #ffffff;
+  --color-focus: var(--color-accent);
+
+  /* Status: text/icon colour, then its soft background. Pair with an icon and a word. */
+  --color-success: #1d6b33;
+  --color-success-bg: #e6f4ea;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff4e0;
+  --color-danger-bg: #fdecea;
+  --color-info: var(--color-accent);
+  --color-info-bg: #e8f1fb;
+
+  /* Diff view: background plus a "+" or "-" marker in the text, so colour is never the only cue */
+  --diff-add-bg: var(--color-success-bg);
+  --diff-remove-bg: var(--color-danger-bg);
+
+  /* Glass (regular style). 0.82 is the minimum that keeps accent text >= 4.5:1 over a black photo. */
+  --glass-tint: rgb(255 255 255 / 0.85);
+  --glass-blur: 20px;
+  --glass-border: rgb(255 255 255 / 0.6);
+  --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.5);
+
+  /* Shape and spacing (8-pt grid) */
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --target-min: 44px;                       /* HIG default control size */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Safe areas and navigation geometry */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --bar-gap: var(--space-3);                /* float distance of glass bars from the screen edge */
+  --tabbar-height: 64px;
+  --tabbar-offset: calc(var(--tabbar-height) + var(--bar-gap) + var(--safe-bottom)); /* use for padding-bottom and scroll-padding-bottom */
+  --sidebar-width: 240px;                   /* from 768px up the tab bar becomes a sidebar */
+  --measure: 68ch;
+
+  /* Layers */
+  --z-base: 0; --z-sticky: 10; --z-bar: 100; --z-banner: 200; --z-sheet: 300; --z-dialog: 400; --z-toast: 500;
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-large-title: 2.125rem; --text-title1: 1.75rem; --text-headline: 1.0625rem;
+  --text-body: 1.0625rem; --text-callout: 1rem; --text-footnote: 0.8125rem;
+  --leading-body: 1.5;
+
+  /* Motion: 150 to 300 ms, transform and opacity only */
+  --motion-fast: 150ms; --motion-base: 250ms; --motion-fade: 150ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000; --color-surface: #1c1c1e; --color-surface-2: #2c2c2e;
+    --color-text: #f5f5f7; --color-text-muted: #a1a1a6;
+    --color-border-strong: #8e8e93; --color-separator: rgb(84 84 88 / 0.6); --color-scrim: rgb(0 0 0 / 0.6);
+    --color-accent: #6cb4ff; --color-accent-pressed: #4fa3ff; --color-on-accent: #000000;
+    --color-danger: #ff8a80; --color-danger-pressed: #ff6b5e; --color-on-danger: #000000;
+    --color-success: #7fdc9a; --color-success-bg: #12301c;
+    --color-warning: #ffc266; --color-warning-bg: #3a2a0a;
+    --color-danger-bg: #3d1411; --color-info-bg: #0f2a47;
+    --glass-tint: rgb(28 28 30 / 0.85); --glass-border: rgb(255 255 255 / 0.12);
+    --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-muted: #3a3a3c; --color-border-strong: #636366; --color-separator: rgb(60 60 67 / 0.6);
+    --glass-tint: rgb(255 255 255 / 0.94); --glass-border: rgb(0 0 0 / 0.5);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --color-text-muted: #d1d1d6; --color-border-strong: #aeaeb2; --color-separator: rgb(235 235 245 / 0.6);
+    --glass-tint: rgb(28 28 30 / 0.94); --glass-border: rgb(255 255 255 / 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0.01ms; --motion-base: 0.01ms; }
+}

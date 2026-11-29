@@ -1,0 +1,25 @@
+---
+// Message plus at most one action (flows doc: every empty state names the next step).
+interface Props {
+  id?: string;
+  hidden?: boolean;
+}
+const { id, hidden } = Astro.props;
+---
+
+<div class="empty" id={id} hidden={hidden}>
+  <p><slot /></p>
+  <slot name="action" />
+</div>
+
+<style>
+  .empty {
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    text-align: center;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+</style>

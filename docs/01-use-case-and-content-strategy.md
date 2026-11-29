@@ -6,7 +6,7 @@
 
 - **Blog posts and articles**: short, practical reads.
 - **Trainings**: step-by-step lessons, optionally with video, worksheets and a checklist.
-- **Downloads**: templates, swipe files, checklists, planners (PDF, DOCX, XLSX, Canva links).
+- **Downloads**: templates, swipe files, checklists, planners (PDF, DOCX, XLSX).
 
 Everything in it is **exclusive to retainer clients**. That exclusivity is the point: it makes the retainer worth more than the hours it buys and gives clients a reason to stay.
 

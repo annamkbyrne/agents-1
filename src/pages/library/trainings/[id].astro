@@ -1,0 +1,130 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import BackLink from "../../../components/BackLink.astro";
+import Button from "../../../components/Button.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import { PILLAR_LABELS, itemMeta, lessonTitle } from "../../../lib/site.ts";
+
+export async function getStaticPaths() {
+  return (await getCollection("trainings")).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.summary} active="library">
+  <BackLink href="/library/" label="Library" />
+  <div id="training" data-slug={entry.id} data-title={d.title} data-view-slug={entry.id} data-view-type="training">
+    <h1>{d.title}</h1>
+    <p class="meta">{PILLAR_LABELS[d.pillar]} · {itemMeta(d)}</p>
+    <p>{d.summary}</p>
+
+    {
+      d.lessons.length === 0 ? (
+        <EmptyState>Lessons are on their way. Check back soon.</EmptyState>
+      ) : (
+        <section aria-labelledby="progress-h" class="stack">
+          <h2 id="progress-h">Your progress</h2>
+          <p id="progress-text">{`0 of ${d.lessons.length} lessons done`}</p>
+          <progress id="progress-bar" max={d.lessons.length} value="0" aria-labelledby="progress-text"></progress>
+          <Button id="continue-lesson" href="#lesson-1">Start lesson 1</Button>
+          <p id="complete" class="complete" hidden>You finished this training. Nice work.</p>
+
+          <h2>Lessons</h2>
+          <ol class="lessons list-plain">
+            {d.lessons.map((title, i) => (
+              <li id={`lesson-${i + 1}`}>
+                <input type="checkbox" id={`done-${i + 1}`} data-lesson={i} />
+                <label for={`done-${i + 1}`}>
+                  <span class="lesson-title">{`Lesson ${i + 1}: ${lessonTitle(title)}`}</span>
+                  <span class="status" data-status>Not started</span>
+                </label>
+              </li>
+            ))}
+          </ol>
+          <p class="note">Ticking a lesson saves your progress on this device only.</p>
+        </section>
+      )
+    }
+
+    <div class="prose"><Content /></div>
+
+    <div class="actions stack">
+      <Button id="save-btn" data-title={d.title} data-type="training">Save for offline</Button>
+      <Button id="remove-btn" variant="secondary" hidden>Remove from device</Button>
+      <p id="save-error" class="error" hidden></p>
+      <a id="saved-link" href="/library/saved/" hidden>Open saved items</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initTraining } from "../../../lib/training.ts";
+  import { initSaveButton } from "../../../lib/save-ui.ts";
+  initTraining();
+  import { initViewStat } from "../../../lib/stats.ts";
+  initSaveButton();
+  initViewStat();
+</script>
+
+<style>
+  .meta,
+  .note,
+  .status {
+    color: var(--color-text-muted);
+    font-size: var(--text-callout);
+  }
+  progress {
+    inline-size: 100%;
+    block-size: 0.75rem;
+  }
+  .lessons {
+    counter-reset: none;
+  }
+  .lessons li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    scroll-margin-block: var(--space-8);
+  }
+  .lessons input {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-block: calc((var(--target-min) - 1.5rem) / 2);
+  }
+  .lessons label {
+    display: flex;
+    flex-direction: column;
+    min-block-size: var(--target-min);
+    justify-content: center;
+    flex: 1;
+  }
+  .complete {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--color-accent);
+    font-weight: 600;
+  }
+  .actions {
+    margin-block: var(--space-8);
+  }
+  .error {
+    color: var(--color-danger);
+    margin: 0;
+  }
+  #saved-link[hidden] {
+    display: none;
+  }
+  #saved-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+</style>

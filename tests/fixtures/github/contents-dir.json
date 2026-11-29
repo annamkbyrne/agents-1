@@ -1,0 +1,12 @@
+[
+  {
+    "type": "file",
+    "name": "hello.md",
+    "path": "src/content/articles/hello.md"
+  },
+  {
+    "type": "dir",
+    "name": "sub",
+    "path": "src/content/articles/sub"
+  }
+]

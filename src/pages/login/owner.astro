@@ -1,0 +1,45 @@
+---
+// Owner sign in. Self-contained: no shared layout, component or stylesheet (threat model R10).
+import "./_login.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Owner sign in · The Solo Journal</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" tabindex="-1">
+      <h1>Owner sign in</h1>
+      <p class="muted">For the owner of The Solo Journal.</p>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div id="login-alert" role="alert" class="error"></div>
+      <form id="login-form" data-role="owner" novalidate>
+        <div class="field">
+          <label for="secret">Owner password</label>
+          <div class="input-row">
+            <input id="secret" name="secret" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-describedby="field-error" />
+            <button id="show" class="secondary" type="button">Show</button>
+          </div>
+          <p id="field-error" class="error" hidden></p>
+        </div>
+        <button id="submit" class="primary" type="submit">Sign in</button>
+      </form>
+      <div class="links">
+        <a id="other-link" href="/login/">Client sign in</a>
+        <a href="#help">Help</a>
+      </div>
+      <p id="help" class="muted">Lost your password? Contact your Solo Journal host.</p>
+    </main>
+    <script>
+      import "./_login.ts";
+    </script>
+  </body>
+</html>

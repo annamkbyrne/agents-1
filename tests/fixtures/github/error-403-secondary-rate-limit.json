@@ -1,0 +1,11 @@
+{
+  "status": 403,
+  "headers": {
+    "retry-after": "60",
+    "x-github-request-id": "GH-TEST-403"
+  },
+  "body": {
+    "message": "You have exceeded a secondary rate limit. Please wait a few minutes before you try again.",
+    "documentation_url": "https://docs.github.com/rest/overview/rate-limits-for-the-rest-api"
+  }
+}

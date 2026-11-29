@@ -1,0 +1,154 @@
+/* Liquid Glass layers for The Solo Journal (Sable). Original styling, no Apple assets.
+   Glass is for the controls and navigation layer only: tab bar or sidebar, composer bar,
+   sheets and dialogs, the install hint. Cards and article bodies stay solid (HIG: Materials).
+   At most two blurred layers may be visible at once; while a sheet or dialog is open the
+   frontend sets data-overlay-open on <body>, which turns the bar and banner solid.
+   Text on these layers uses --color-text, --color-accent or a status colour. Never muted text. */
+
+.glass-bar,
+.glass-sheet,
+.glass-banner {
+  color: var(--color-text);
+  background: var(--color-surface);              /* solid fallback first */
+  border: 1px solid var(--color-separator);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar,
+  .glass-sheet,
+  .glass-banner {
+    background: var(--glass-tint);
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar,
+  .glass-sheet,
+  .glass-banner {
+    background: var(--color-surface);
+    border-color: var(--color-separator);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Third blurred layer guard: an open sheet or dialog makes bars and banners solid. */
+[data-overlay-open] .glass-bar,
+[data-overlay-open] .glass-banner {
+  background: var(--color-surface);
+  border-color: var(--color-separator);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-bar :focus-visible,
+.glass-sheet :focus-visible,
+.glass-banner :focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Bar: tab bar below 768 px, sidebar from 768 px. Same items, same order. */
+.glass-bar--nav {
+  position: fixed;
+  z-index: var(--z-bar);
+  inset-inline: calc(var(--bar-gap) + var(--safe-left)) calc(var(--bar-gap) + var(--safe-right));
+  inset-block-end: calc(var(--bar-gap) + var(--safe-bottom));
+  min-block-size: var(--tabbar-height);
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+}
+@media (min-width: 768px) {
+  .glass-bar--nav {
+    inset-inline: calc(var(--bar-gap) + var(--safe-left)) auto;
+    inset-block: calc(var(--bar-gap) + var(--safe-top)) calc(var(--bar-gap) + var(--safe-bottom));
+    inline-size: var(--sidebar-width);
+    min-block-size: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+}
+
+/* Bar: top or composer bar that docks to an edge of its container (no float). */
+.glass-bar--dock {
+  position: sticky;
+  z-index: var(--z-sticky);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Sheet: slides up from the bottom below 768 px; a centred panel from 768 px. */
+.glass-sheet {
+  position: fixed;
+  z-index: var(--z-sheet);
+  inset-inline: 0;
+  inset-block-end: 0;
+  max-block-size: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+@media (min-width: 768px) {
+  .glass-sheet {
+    inset-inline: 0;
+    inset-block-end: var(--space-6);
+    margin-inline: auto;
+    inline-size: min(100%, 32rem);
+    padding-block-end: var(--space-6);
+    border-radius: var(--radius-lg);
+  }
+}
+/* Dialog modifier: centred alert (Approve, Reject, Remove, Sign out). Works on <dialog> too. */
+.glass-sheet--dialog {
+  z-index: var(--z-dialog);
+  inset: 0;
+  margin: auto;
+  block-size: fit-content;
+  inline-size: min(calc(100% - 2 * var(--space-4)), 26rem);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+.glass-sheet::backdrop { background: var(--color-scrim); }
+
+/* Banner: install hint floating above the tab bar, or the sidebar layout from 768 px. */
+.glass-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.glass-banner--dock {
+  position: fixed;
+  z-index: var(--z-banner);
+  inset-inline: calc(var(--bar-gap) + var(--safe-left)) calc(var(--bar-gap) + var(--safe-right));
+  inset-block-end: calc(var(--tabbar-offset) + var(--space-2));
+}
+@media (min-width: 768px) {
+  .glass-banner--dock {
+    inset-inline: calc(var(--sidebar-width) + 2 * var(--bar-gap) + var(--safe-left)) auto;
+    inset-block-end: calc(var(--space-4) + var(--safe-bottom));
+    max-inline-size: 28rem;
+  }
+}
+
+/* Motion: rise in with transform and opacity only; fade only under reduced motion. */
+@keyframes sj-rise { from { opacity: 0; transform: translateY(var(--space-4)); } to { opacity: 1; transform: none; } }
+@keyframes sj-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .glass-sheet,
+  .glass-banner--dock { animation: sj-rise var(--motion-base) var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-sheet,
+  .glass-banner--dock { animation: sj-fade var(--motion-fade) linear both; }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "the-solo-journal",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/build-agents-index.mjs . && astro build && node scripts/build-search-index.mjs && node scripts/stamp-sw.mjs",
+    "preview": "astro preview --port 4321 --ignore-lock",
+    "typecheck": "astro sync && tsc --noEmit",
+    "test": "vitest run",
+    "test:dist": "vitest run --dir tests/dist",
+    "security:scan": "npm run test:dist",
+    "scan:functions": "node scripts/scan-function-secrets.mjs .",
+    "guard:env": "node scripts/check-build-env.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "zod": "4.6.7",
+    "yaml": "2.9.1",
+    "@netlify/functions": "6.1.2",
+    "@netlify/blobs": "11.1.12",
+    "@anthropic-ai/sdk": "1.14.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2",
+    "@playwright/test": "1.63.0",
+    "@axe-core/playwright": "4.14.1",
+    "typescript": "5.9.3",
+    "@netlify/edge-functions": "4.0.4",
+    "@types/node": "24.19.4"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import BackLink from "../../../components/BackLink.astro";
+import Button from "../../../components/Button.astro";
+import { PILLAR_LABELS, byNewest, formatDate, isoDate, itemHref, itemMeta } from "../../../lib/site.ts";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articles");
+  const everything = [...articles, ...(await getCollection("trainings")), ...(await getCollection("downloads"))].sort(byNewest);
+  return articles.map((entry) => {
+    // One suggestion from the same topic, newest first.
+    const next = everything.find((e) => e.data.pillar === entry.data.pillar && !(e.collection === "articles" && e.id === entry.id));
+    return {
+      params: { id: entry.id },
+      props: { entry, next: next ? { title: next.data.title, href: itemHref(next.data.type, next.id) } : null },
+    };
+  });
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.summary} active="library">
+  <BackLink href="/library/" label="Library" />
+  <article data-view-slug={entry.id} data-view-type="article">
+    <h1>{d.title}</h1>
+    <p class="meta">
+      {PILLAR_LABELS[d.pillar]} · {itemMeta(d)} ·
+      <time datetime={isoDate(d.updated ?? d.published)}>Updated {formatDate(d.updated ?? d.published)}</time>
+    </p>
+    <div class="prose"><Content /></div>
+  </article>
+
+  <div class="actions stack">
+    <Button id="save-btn" data-title={d.title} data-type="article">Save for offline</Button>
+    <Button id="remove-btn" variant="secondary" hidden>Remove from device</Button>
+    <p id="save-error" class="error" hidden></p>
+    <a id="saved-link" href="/library/saved/" hidden>Open saved items</a>
+  </div>
+
+  {
+    next && (
+      <section aria-labelledby="next-h">
+        <h2 id="next-h">Next up</h2>
+        <p><a href={next.href}>{next.title}</a></p>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import { initSaveButton } from "../../../lib/save-ui.ts";
+  import { initViewStat } from "../../../lib/stats.ts";
+  initSaveButton();
+  initViewStat();
+</script>
+
+<style>
+  .meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-callout);
+  }
+  .actions {
+    margin-block: var(--space-8);
+  }
+  .error {
+    color: var(--color-danger);
+    margin: 0;
+  }
+  #saved-link[hidden] {
+    display: none;
+  }
+  #saved-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+</style>

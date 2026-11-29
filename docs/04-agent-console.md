@@ -58,6 +58,22 @@ From the [Messages API](https://platform.claude.com/docs/en/api/messages), [Stre
 4. Call Claude with `stream: true` and pipe text deltas to the browser as SSE.
 5. On finish, save the assistant message and token usage. Use `context.waitUntil()` for the save so the stream isn't held open.
 
+### Stream events (`POST /api/agents/chat`, `text/event-stream`)
+
+Source: `netlify/functions/_console/chat.ts` (header comment) and `step.ts`.
+
+| Event | Data | Meaning |
+|---|---|---|
+| `meta` | `conversationId`, `requestId` | First event. Keep the conversation id for later calls. |
+| `delta` | `text` | A piece of the reply. Render as text, never as HTML. |
+| `proposal` | `id`, `title`, `fileCount`, `flags` | Claude proposed a change. Nothing is committed. |
+| `blocked` | `reason` | A tool call was refused. One event per distinct reason: `denied`, `invalid`, `not_found`, `failed`. |
+| `done` | `stopReason`, `usage`, `proposalIds`, `canContinue` | The turn ended. |
+| `continue` | `pendingTools` | The 50 s request budget ran out. `pendingTools: false`: Claude was cut off, so the browser sends **Continue**. `pendingTools: true`: Claude asked for tools but there was no time to run them; the next `/step` runs them first. |
+| `error` | `code`, `message` | A generic message. Upstream text never reaches the browser. |
+
+**Step stop reasons.** `POST /api/agents/step` returns `stopReason`, which is Claude's stop reason (for example `end_turn`, `tool_use`) or `time_limit`. On `time_limit` the partial reply is not saved and the browser offers **Continue**, which calls `/step` again (`step.ts`).
+
 ## 3. Proposing changes, then Approve
 
 ### The agent's only write tool
@@ -107,7 +123,8 @@ Console shows title, summary, per-file diff (old from GitHub at baseSha vs new)
 owner clicks Approve  (or Reject → status "rejected")
    ▼
 POST /api/proposals/<id>/approve
-   ├─ re-check owner session, Origin, rate limit
+   ├─ re-check owner session, Origin, login lockout, rate limit
+   ├─ owner password step-up: body field `password`, checked with scrypt against OWNER_PASSWORD_HASH
    ├─ compare-and-swap status pending → approving (Blobs onlyIfMatch etag), so it can't run twice
    ├─ re-validate every path against the allow-list (never trust the stored copy alone)
    ├─ commit through the Git Database API (below)
@@ -142,7 +159,7 @@ The relevant risks are in the [OWASP Top 10 for LLM Applications 2025](https://g
 - Login rate-limited (Netlify rule below) plus lockout: after 5 failures from one IP in 15 minutes, refuse for 15 minutes (counter in Blobs).
 - Session: `HttpOnly; Secure; SameSite=Strict`, 12-hour expiry, deleted on logout.
 - **CSRF:** all state-changing endpoints are `POST`, require `Content-Type: application/json`, and check that `Origin` equals the site's own origin.
-- Optional extra: require the password again (or a TOTP code) on Approve.
+- **Approve asks for the owner password again** (step-up). The body field is `password` (max 200 characters). A wrong password returns 403 `invalid_login` and nothing is published. It counts on the same per-IP counter as login, so five wrong passwords lock Approve for 15 minutes (429 `locked`). A TOTP code is not used in v1.
 
 ### Fine-grained GitHub token, this repository only
 From [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens):
@@ -170,6 +187,18 @@ const DENY = [
   /(^|\/)\.env/, /\.\./, /^\//, /\\/,
 ];
 ```
+
+**R10 console isolation (added for v1, threat model R10 and ruling D8).** These paths are always denied, and DENY always wins over ALLOW. The match is **case-insensitive** and covers **any extension**, so `.md` and `.ts` pages that would also produce `/console` or `/login` routes are denied too:
+
+- `^src/pages/console(/|\.[a-z]+$)` (the console page, any extension)
+- `^src/pages/login(/|\.[a-z]+$)` (the login pages)
+- `^src/components/console/`
+- `^src/layouts/console/`
+- `^src/styles/console/`
+- `^src/pages/api/` (server routes)
+- `^docs/04-agent-console\.md$` (this file)
+
+Source of truth: `netlify/functions/_lib/allowlist.ts`. Docs 01 to 05 and `docs/expert-roster.md` are marked **security-sensitive** on the Approve screen.
 
 Rules: normalise the path; reject `..`, absolute paths, backslashes, NUL, symlinks; DENY wins over ALLOW; max 20 files, 200 KB per file, 1 MB total; text only (binary images uploaded by the owner, not agents); reject content that looks like a secret (`sk-ant-`, `github_pat_`, `-----BEGIN`).
 
@@ -210,6 +239,12 @@ Netlify limits: **60 s** for normal and streaming functions, **15 min** for back
 | Tool-use loop of a few short steps | **Client-driven steps:** each `POST /api/agents/step` does one Claude call plus its tool calls, saves state in Blobs, and returns. The browser calls again until `stop_reason` is `end_turn`. Each request stays under 60 s. |
 | Long job (write a full training, review many files) | **Background function** `agents-job-background`: `POST /api/agents/jobs` creates `job_<id>` (`queued`) and invokes the background function; it updates `progress` in Blobs after each step; the console polls `GET /api/agents/jobs/<id>` every 2–3 s (or uses a short streaming function that relays progress). |
 
+**Background job path and internal token.** The runner is `netlify/functions/agents-job-background.mts`, served at the custom path **`/api/internal/agent-job`** (not the default `/.netlify/functions/…` URL, so no default URL reaches the handler). `POST /api/agents/jobs` (after the owner check) mints a token `"job:<id>.<exp>"` signed with HMAC-SHA256 under `SESSION_SECRET` and sends it in the header `x-sj-job-sig`. The token is valid for **60 s**. A retry after that gets 401 before any Claude call, so a retry can't replay a step. Resume mints a new token after the owner check. Source: `netlify/functions/_console/job-runner.ts`.
+
+**Job statuses:** `queued`, `running`, `paused` (13 minutes, or budget), `done`, `stopped` (after 10 tool rounds), `failed`. Resume works from `paused`.
+
+**Stuck `approving` proposals.** If an approve dies after it claims a proposal (the function hit a limit or crashed), the proposal stays `approving`. Any `approving` proposal older than **2 minutes** is recovered the next time it is opened (`GET /api/proposals/:id`). If the branch head still equals `baseSha`, it goes back to `pending` with "Publishing was interrupted", and the owner can approve again. If the head has moved, it becomes `stale` and the owner must re-review. Source: `netlify/functions/_lib/proposals.ts` (`recoverStuckApproving`).
+
 Background job rules:
 - **Idempotent:** at start, read the job with strong consistency; if it's already `running` or `done`, exit (Netlify retries on error after 1 and 2 minutes).
 - **Checkpoint** messages and usage after every Claude call, so a retry resumes instead of starting over.
@@ -222,14 +257,15 @@ Background job rules:
 | Method & path | Type | Auth | Purpose |
 |---|---|---|---|
 | `POST /api/login` / `POST /api/logout` | sync | none / session | Session cookie |
-| `GET /api/agents` | sync | owner | List agents |
-| `POST /api/agents/chat` | streaming | owner | Chat with one agent |
-| `POST /api/agents/step` | sync | owner | One tool-use step |
+| `GET /api/agents` | sync | owner | List agents (id, name, personality, description, model, excerpt; no prompts) |
+| `POST /api/agents/chat` | streaming | owner | Chat with one agent (events in section 2) |
+| `POST /api/agents/step` | sync | owner | One tool-use step; `stopReason` may be `time_limit` |
 | `POST /api/agents/jobs` | sync | owner | Start background job |
-| (internal) `agents-job-background` | background | signed internal call | Run long job |
-| `GET /api/agents/jobs/:id` | sync | owner | Job status |
-| `GET /api/proposals`, `GET /api/proposals/:id` | sync | owner | List and view proposals with diff |
-| `POST /api/proposals/:id/approve` / `reject` | sync | owner | Commit or reject |
+| `POST /api/internal/agent-job` | background | signed token `job:<id>.<exp>` in `x-sj-job-sig` | Run long job (internal; not for the browser) |
+| `GET /api/agents/jobs/:id` | sync | owner | Job status (`stopped` is a status) |
+| `GET /api/proposals`, `GET /api/proposals/:id` | sync | owner | List and view proposals with diff; recovers stuck `approving` |
+| `POST /api/proposals/:id/approve` | sync | owner | Commit. Body: `{ confirmBaseSha, password }` |
+| `POST /api/proposals/:id/reject` | sync | owner | Reject |
 
 ## Sources
 

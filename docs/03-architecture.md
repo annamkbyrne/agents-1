@@ -83,10 +83,10 @@ From [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blo
 
 | Store | Keys | Contents |
 |---|---|---|
-| `sessions` | `sess_<random>` | user id, role (`client` or `owner`), expiry |
+| `sessions` | `sess_<base64url(sha256(id))>` (the raw id is never stored) | role (`client` or `owner`), client id, expiry |
 | `jobs` | `job_<id>` | agent job status, progress events, final result |
 | `proposals` | `prop_<id>` | proposed file changes, base commit SHA, status, audit trail |
-| `ratelimits` | `<role>:<id>:<yyyy-mm-dd>` | request and token counts per day |
+| `ratelimits` | `owner:agents:<yyyy-mm-dd>`, `login:<ipHash>` | request and token counts per day; failed-login timestamps |
 | `files` | `dl_<slug>` | private download files |
 | `stats` | `views:<slug>` | anonymous counters |
 

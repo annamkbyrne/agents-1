@@ -1,0 +1,9 @@
+{
+  "type": "file",
+  "encoding": "base64",
+  "size": 8,
+  "name": "hello.md",
+  "path": "src/content/articles/hello.md",
+  "content": "IyBIZWxsbwo=\n",
+  "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

@@ -1,0 +1,10 @@
+---
+// /console: owner-only Agent Console (gated by netlify/edge-functions/gate.ts and re-checked by
+// every function). Imports only from src/components/console/ (R10.2, ST-38).
+import ConsoleShell from "../../components/console/ConsoleShell.astro";
+---
+<ConsoleShell title="Console · The Solo Journal">
+  <h1 class="c-large-title">Console</h1>
+  <p role="status">Loading…</p>
+  <noscript><p>The Console needs JavaScript.</p></noscript>
+</ConsoleShell>

@@ -1,0 +1,10 @@
+{
+  "status": 403,
+  "headers": {
+    "x-github-request-id": "GH-TEST-403p"
+  },
+  "body": {
+    "message": "Resource not accessible by personal access token",
+    "documentation_url": "https://docs.github.com/rest"
+  }
+}

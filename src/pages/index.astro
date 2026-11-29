@@ -1,0 +1,109 @@
+---
+// Home. Public and precached, so it holds no private titles: the topic links are static, and
+// "New this month" and "Continue" are filled in the browser from the private index and device progress.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { PILLARS } from "../content/schema.ts";
+import { PILLAR_LABELS } from "../lib/site.ts";
+---
+
+<BaseLayout title="The Solo Journal" active="home" noindex={false}>
+  <h1>Home</h1>
+
+  <section id="continue" aria-labelledby="continue-h" hidden>
+    <h2 id="continue-h">Continue your training</h2>
+    <div class="card">
+      <p class="card-title" id="continue-title"></p>
+      <p class="muted" id="continue-lesson"></p>
+      <Button id="continue-link" href="/library/trainings/">Continue</Button>
+    </div>
+  </section>
+
+  <section aria-labelledby="new-h">
+    <h2 id="new-h">New this month</h2>
+    <ul id="new-list" class="list-plain" aria-busy="true"></ul>
+    <p id="new-status" class="muted" hidden></p>
+    <Button id="new-retry" variant="secondary" hidden>Try again</Button>
+    <Button id="new-signin" href="/login/?next=/library/" hidden>Sign in</Button>
+    <Button id="new-browse" href="/library/" hidden>Browse the library</Button>
+    <template id="new-row">
+      <li class="card">
+        <p class="kind muted"></p>
+        <h3><a href="/library/"></a></h3>
+        <p class="meta muted"></p>
+      </li>
+    </template>
+  </section>
+
+  <section aria-labelledby="topics-h">
+    <h2 id="topics-h">Browse by topic</h2>
+    <ul class="topics list-plain">
+      {
+        PILLARS.map((p) => (
+          <li>
+            <a class="topic" href={`/library/?pillar=${p}`}>
+              {PILLAR_LABELS[p]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <noscript><p>Turn on JavaScript to see this month's resources, or <a href="/library/">browse the library</a>.</p></noscript>
+</BaseLayout>
+
+<script>
+  import { initHome } from "../lib/home.ts";
+  initHome();
+</script>
+
+<style>
+  section {
+    margin-block-end: var(--space-8);
+  }
+  .card {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .card-title {
+    font-weight: 600;
+    margin-block-end: var(--space-1);
+  }
+  .muted,
+  .kind,
+  .meta {
+    color: var(--color-text-muted);
+    margin-block: 0;
+    font-size: var(--text-callout);
+  }
+  .kind {
+    font-size: var(--text-footnote);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  h3 {
+    margin-block: var(--space-1);
+  }
+  #continue .card :global(.btn) {
+    margin-block-start: var(--space-3);
+  }
+  #new-status {
+    margin-block-end: var(--space-3);
+  }
+  .topics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .topic {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+</style>

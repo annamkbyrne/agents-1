@@ -1,0 +1,117 @@
+---
+// Bottom tab bar under 768 px, left sidebar from 768 px. Icon plus label on every tab.
+// The Console tab is in the HTML but hidden until shell.ts sees the (non-secret) owner hint;
+// the Edge gate and the functions decide who may really open /console.
+export type Tab = "home" | "library" | "saved" | "account" | "console";
+interface Props {
+  active?: Tab;
+}
+const { active } = Astro.props;
+const tabs: { id: Tab; label: string; href: string; ownerOnly?: boolean; path: string }[] = [
+  { id: "home", label: "Home", href: "/", path: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { id: "library", label: "Library", href: "/library/", path: "M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.6-1 3 14.5-3.6 1z" },
+  { id: "saved", label: "Saved", href: "/library/saved/", path: "M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" },
+  { id: "account", label: "Account", href: "/library/account/", path: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM3.5 21a8.5 8.5 0 0 1 17 0z" },
+  { id: "console", label: "Console", href: "/console/", ownerOnly: true, path: "M3 5h18v14H3zM7 9l3 3-3 3M12 15h5" },
+];
+---
+
+<nav class="tabbar" aria-label="Main">
+  <ul>
+    {
+      tabs.map((t) => (
+        <li hidden={t.ownerOnly ? true : undefined} data-owner-only={t.ownerOnly ? "" : undefined}>
+          <a href={t.href} aria-current={active === t.id ? "page" : undefined}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+              <path d={t.path} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+            <span>{t.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .tabbar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 50;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    background: var(--color-surface);
+    border-block-start: 1px solid var(--glass-border);
+  }
+  /* Glass only where backdrop-filter exists and the reader hasn't asked for less transparency. */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media (prefers-reduced-transparency: no-preference) {
+      .tabbar {
+        background: var(--glass-tint);
+        -webkit-backdrop-filter: blur(var(--glass-blur));
+        backdrop-filter: blur(var(--glass-blur));
+      }
+    }
+  }
+  ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  li[hidden] {
+    display: none;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-block-size: calc(var(--target-min) + var(--space-3));
+    padding: var(--space-2) var(--space-1);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    /* Capped like native tab bars so "Account" still fits its tile at 200% text on a 320 px screen. */
+    font-size: min(var(--text-footnote), 3.4vw);
+  }
+  a[aria-current="page"] {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  a:hover {
+    color: var(--color-text);
+  }
+  a[aria-current="page"]:hover {
+    color: var(--color-accent);
+  }
+  @media (min-width: 768px) {
+    a {
+      font-size: var(--text-footnote);
+    }
+    .tabbar {
+      inset-inline-end: auto;
+      inset-block: 0;
+      inline-size: 8.5rem;
+      padding-block-start: var(--space-8);
+      padding-block-end: 0;
+      border-block-start: 0;
+      border-inline-end: 1px solid var(--glass-border);
+    }
+    ul {
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-inline: var(--space-2);
+    }
+    li {
+      flex: 0 0 auto;
+    }
+    a {
+      border-radius: var(--radius-md);
+    }
+  }
+</style>

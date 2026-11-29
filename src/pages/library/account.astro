@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Button from "../../components/Button.astro";
+---
+
+<BaseLayout title="Account" active="account">
+  <h1>Account</h1>
+
+  <section id="install" aria-labelledby="install-h" class="stack">
+    <h2 id="install-h">Install</h2>
+    <!-- Hooks driven by src/scripts/install-hint.ts: data-install-button, -ios, -installed. -->
+    <p id="install-intro">Install The Solo Journal to open it from your Home screen, even offline.</p>
+    <Button id="install-btn" data-install-button hidden>Install app</Button>
+    <div id="ios-hint" data-install-ios hidden>
+      <p>Add The Solo Journal to your Home Screen: tap Share, then Add to Home Screen.</p>
+      <ol>
+        <li>Tap Share in your browser's toolbar.</li>
+        <li>Tap Add to Home Screen.</li>
+        <li>Tap Add.</li>
+      </ol>
+      <p>On iOS 26, leave Open as Web App switched on.</p>
+    </div>
+    <p id="installed-note" data-install-installed hidden>The Solo Journal is installed on this device.</p>
+    <p id="install-other">Other browsers: open your browser menu, then choose Install app or Add to Home screen.</p>
+  </section>
+
+  <section aria-labelledby="storage-h" class="stack">
+    <h2 id="storage-h">Saved on this phone</h2>
+    <p id="storage-summary">Checking…</p>
+    <Button id="remove-all" variant="danger" hidden>Remove all saved items</Button>
+  </section>
+
+  <section id="help" aria-labelledby="help-h" class="stack">
+    <h2 id="help-h">Help</h2>
+    <p>Lost your access code, or something isn't working? Contact your Solo Journal host.</p>
+  </section>
+
+  <section aria-labelledby="signout-h" class="stack">
+    <h2 id="signout-h">Sign out</h2>
+    <Button id="signout" variant="secondary" aria-describedby="signout-offline-note">Sign out</Button>
+    <p id="signout-offline-note" hidden>Connect to sign out, so your session is closed properly.</p>
+  </section>
+
+  <dialog id="remove-all-dialog" aria-labelledby="ra-title" aria-describedby="ra-body">
+    <h2 id="ra-title">Remove all saved items?</h2>
+    <p id="ra-body">They'll be removed from this phone. You can save them again when you're online.</p>
+    <div class="dialog-actions">
+      <Button variant="secondary" data-close autofocus>Cancel</Button>
+      <Button id="remove-all-confirm" variant="danger">Remove all</Button>
+    </div>
+  </dialog>
+
+  <dialog id="signout-dialog" aria-labelledby="so-title" aria-describedby="so-body">
+    <h2 id="so-title">Sign out?</h2>
+    <p id="so-body">Saved items will be removed from this phone. You can save them again after you sign in.</p>
+    <p id="signout-error" class="error" hidden>We couldn't sign you out. Try again.</p>
+    <div class="dialog-actions">
+      <Button variant="secondary" data-close autofocus>Cancel</Button>
+      <Button id="signout-confirm" variant="danger" data-logout>Sign out</Button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import { initAccount } from "../../lib/account.ts";
+  initAccount();
+</script>
+
+<style>
+  section {
+    margin-block-end: var(--space-8);
+  }
+  .error {
+    color: var(--color-danger);
+  }
+  #signout-offline-note {
+    color: var(--color-text-muted);
+    font-size: var(--text-callout);
+  }
+</style>

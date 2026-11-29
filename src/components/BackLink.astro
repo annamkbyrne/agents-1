@@ -1,0 +1,23 @@
+---
+// Back is always top-left and labelled with the previous screen's title (flows doc section 1).
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="back" href={href}><span aria-hidden="true">&#8249;</span> {label}</a>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--target-min);
+    margin-block-end: var(--space-2);
+    padding-inline-end: var(--space-3);
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>

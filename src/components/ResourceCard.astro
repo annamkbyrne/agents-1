@@ -1,0 +1,80 @@
+---
+// One resource as a row. The whole row is one link (title) with the type word in text, so the link's
+// accessible name reads "Article: Title". Saved marker is toggled by library.ts from IndexedDB.
+import type { ItemType } from "../lib/site.ts";
+import { TYPE_LABELS, PILLAR_LABELS, itemHref } from "../lib/site.ts";
+import type { Pillar } from "../lib/site.ts";
+import Chip from "./Chip.astro";
+
+interface Props {
+  slug: string;
+  title: string;
+  type: ItemType;
+  pillar: Pillar;
+  meta: string;
+  summary?: string;
+}
+const { slug, title, type, pillar, meta, summary } = Astro.props;
+const href = itemHref(type, slug);
+---
+
+<li class="row" data-slug={slug} data-type={type} data-pillar={pillar} data-href={href}>
+  <p class="kind">{TYPE_LABELS[type].singular} <span aria-hidden="true">·</span> {PILLAR_LABELS[pillar]}</p>
+  <h3><a href={href}>{title}</a></h3>
+  {summary && <p class="summary">{summary}</p>}
+  <p class="meta">
+    <span>{meta}</span>
+    <span class="saved" data-saved-marker hidden><Chip marker="✓">Saved</Chip></span>
+  </p>
+</li>
+
+<style>
+  .row {
+    position: relative;
+    list-style: none;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    min-block-size: calc(var(--target-min) + var(--space-8));
+  }
+  .row[hidden] {
+    display: none;
+  }
+  /* Whole row is tappable: stretch the title link over the card. */
+  h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+  h3 {
+    margin-block: var(--space-1);
+  }
+  .kind,
+  .meta,
+  .summary {
+    margin: 0;
+    font-size: var(--text-callout);
+    color: var(--color-text-muted);
+  }
+  .kind {
+    font-size: var(--text-footnote);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block-start: var(--space-2);
+  }
+  .saved[hidden] {
+    display: none;
+  }
+</style>

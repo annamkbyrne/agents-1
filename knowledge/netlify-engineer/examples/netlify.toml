@@ -5,12 +5,12 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # The edge functions directory is the `edge_functions` key under [build], not a [build.edge_functions] table.
+  # https://docs.netlify.com/build/edge-functions/optional-configuration/ (default is netlify/edge-functions)
+  edge_functions = "netlify/edge-functions"
 
 [functions]
   directory = "netlify/functions"
-
-[build.edge_functions]
-  directory = "netlify/edge-functions"
 
 # Security headers for static files. They do NOT apply to function or edge-function
 # responses, so functions set their own headers (see function-headers.mjs).

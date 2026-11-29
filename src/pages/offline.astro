@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+// S9 Offline page. Precached by the service worker, so it must hold NO private content.
+---
+<BaseLayout title="You're offline" noindex>
+    <section>
+      <h1 tabindex="-1">You're offline</h1>
+      <p id="offline-item" hidden></p>
+      <p id="offline-body">This page needs a connection. Saved items are still available.</p>
+      <p id="offline-empty" hidden>You haven't saved anything yet. When you're online, tap Save for offline on anything you want to read later.</p>
+      <p>
+        <a id="open-saved" href="/library/saved/">Open saved items</a>
+        <button id="try-again" type="button">Try again</button>
+      </p>
+      <p id="offline-status" role="status"></p>
+    </section>
+    <script>
+      import { list } from "../scripts/saved.ts";
+
+      const $ = (id: string) => document.getElementById(id)!;
+      const status = $("offline-status");
+      const tryAgain = $("try-again") as HTMLButtonElement;
+      let online = false;
+
+      // Item-specific: the link that sent the reader here can pass ?item=<title>.
+      const item = new URLSearchParams(location.search).get("item");
+      if (item) {
+        $("offline-item").textContent = `“${item.slice(0, 120)}” isn't saved on your phone.`;
+        $("offline-item").hidden = false;
+      }
+      list()
+        .then((items) => {
+          if (items.length === 0) {
+            $("open-saved").hidden = true;
+            $("offline-empty").hidden = false;
+            $("offline-body").hidden = true;
+          }
+        })
+        .catch(() => { /* keep the default state */ });
+
+      tryAgain.addEventListener("click", async () => {
+        if (online) return location.reload();
+        tryAgain.textContent = "Checking…";
+        try {
+          await fetch(`/offline/?ping=${Date.now()}`, { cache: "no-store" }); // not a navigation, so the worker lets it reach the network
+          online = true;
+          status.textContent = "You're back online.";
+          tryAgain.textContent = "Reload this page";
+        } catch {
+          status.textContent = "Still offline. Check your connection and try again.";
+          tryAgain.textContent = "Try again";
+        }
+      });
+    </script>
+  </BaseLayout>
+
+<style>
+  #try-again {
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    padding-inline: var(--space-4);
+    margin-inline-start: var(--space-3);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #open-saved {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+</style>

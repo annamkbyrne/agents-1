@@ -13,6 +13,11 @@ These docs are the shared context for the expert agents who will build the app. 
 | 5 | [05-testing-and-accessibility.md](05-testing-and-accessibility.md) | Unit, function and end-to-end tests, PWA checks, WCAG 2.2 AA | QA, accessibility |
 | — | [agent-brains.md](agent-brains.md) | Each agent's model, first name and personality | Owner, agent-smith |
 | — | [expert-roster.md](expert-roster.md) | The 17 agents on the team, their jobs, and which skills they share | Orchestrator, meta agent |
+| — | [setup-netlify.md](setup-netlify.md) | **Owner guide:** create the token and hashes, set Netlify up, deploy, upload downloads, run the checks | Owner |
+| — | [v1-release-notes.md](v1-release-notes.md) | What is in v1, known limitations, and the owner decisions still pending | Owner, orchestrator |
+| — | [decisions/](decisions/) | Architecture decision records (ADRs), numbered in order. 0001 is accepted; 0002 to 0005 are proposed. | Owner, software-architect |
+| — | [design/](design/) | The v1 build contract: [v1-architecture.md](design/v1-architecture.md) (endpoints, stores, shared modules, environment variables) and [v1-flows.md](design/v1-flows.md) (screens and copy), plus [v1-visual-spec.md](design/v1-visual-spec.md) | Builders, designers |
+| — | [security/](security/) | [threat-model.md](security/threat-model.md): assets, threats, rules R1 to R14, required tests, owner checks M-01 to M-05, and the security ruling on the v1 build | Security expert, owner |
 
 ## Decisions already made
 
@@ -38,9 +43,9 @@ These docs are the shared context for the expert agents who will build the app. 
 ## Open questions for the owner
 
 1. **"10x from the API fields."** We read this as "the business fields (marketing, sales, operations, finance, AI) the content should cover". If you meant something else, such as fields in a specific API, say so and we will update file 1.
-2. **Client login.** Each VIP client gets their own login (recommended: Netlify Identity, which Netlify says is supported again since February 2026), or everyone shares one access code. See file 3.
-3. **Who can use the Agent Console?** These docs assume only the owner.
-4. **Budget.** A monthly cap for Claude API spend, so the app's own limit can be set below it.
+2. **Client login.** Answered in the v1 build by [ADR 0002](decisions/0002-client-access-codes.md) (proposed): each client gets their own access code, with no external login service. Netlify Identity was not chosen.
+3. **Who can use the Agent Console?** Answered by [ADR 0003](decisions/0003-console-owner-only.md) (proposed): the owner only.
+4. **Budget.** Answered by [ADR 0004](decisions/0004-agent-budget.md) (proposed): 200,000 tokens and 200 messages a day in the app, plus a monthly spend limit in the Claude Console. The owner still sets the monthly figure.
 
 ## How these docs were made
 

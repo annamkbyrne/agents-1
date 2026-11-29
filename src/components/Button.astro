@@ -1,0 +1,74 @@
+---
+// One button style for links and buttons. Min height 44 px. Variants: primary, secondary, danger.
+// Pass `href` for a link that looks like a button; otherwise a <button>. Extra attributes are forwarded
+// (id, data-*, aria-*), which is how page scripts find their buttons.
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary" | "danger";
+  type?: "button" | "submit";
+  block?: boolean;
+  [attr: string]: unknown;
+}
+const { href, variant = "primary", type = "button", block = false, class: cls, ...rest } = Astro.props;
+const classes = ["btn", `btn-${variant}`, block ? "btn-block" : "", cls ?? ""].filter(Boolean).join(" ");
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}
+
+<style is:global>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    padding: var(--space-2) var(--space-6);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-block {
+    display: flex;
+    inline-size: 100%;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+  .btn-primary:hover {
+    filter: brightness(0.92);
+  }
+  .btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .btn-danger {
+    background: var(--color-surface);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+  /* aria-disabled keeps the button focusable (flows doc 2.2); the script ignores its clicks. */
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .btn[hidden] {
+    display: none;
+  }
+</style>

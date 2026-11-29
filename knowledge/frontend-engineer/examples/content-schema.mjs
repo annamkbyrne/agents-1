@@ -19,7 +19,7 @@ export const trainingSchema = z.object({ ...base, type: z.literal("training"), l
 export const downloadSchema = z.object({
   ...base, type: z.literal("download"),
   file: z.string().regex(/^\/api\/download\/[a-z0-9-]+$/, "private files are served by /api/download/<slug>, never from public/"),
-  file_type: z.enum(["PDF", "Word", "Excel", "Canva"]),
+  file_type: z.enum(["PDF", "Word", "Excel"]),
   file_size_kb: z.number().int().positive().max(20 * 1024), // streaming functions cap responses at 20 MB
 });
 export const anySchema = z.discriminatedUnion("type", [articleSchema, trainingSchema, downloadSchema]);

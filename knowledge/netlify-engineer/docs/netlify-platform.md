@@ -21,7 +21,7 @@ Sources (read November 2026):
 | Background function | 15 min; caller gets empty `202`; retries after 1 min then 2 min on error |
 | Edge function | 50 ms **CPU** per request, 40 s response-header timeout, 512 MB memory, 20 MB code (compressed) |
 | Blobs | store name 64 B, key 600 B, object 5 GB, metadata 2 KB; eventual consistency up to 60 s |
-| Lambda-compat env vars | 4 KB total |
+| Env vars in Lambda compatibility mode only | 4 KB total for all env vars together. Not a limit in the default runtime; check the mode before counting bytes. |
 | Rate-limit rules | Free/Personal 2 per project, Pro 5; `windowSize` max 180 s |
 
 ## Functions
@@ -39,6 +39,7 @@ export const config: Config = { path: "/api/hello", method: "GET" };
 - "Environment variables declared in a Netlify configuration file (`netlify.toml`) are not available to serverless functions."
 - Set with the UI, CLI (`netlify env:set NAME value`) or API. Mark secrets as secret values.
 - Edge Functions read with `Netlify.env.get(name)` (returns `undefined` if missing).
+- The **Functions** scope also covers Edge Functions, so `gate.ts` can read `SESSION_SECRET` with `Netlify.env.get`. Source: the team's `.env.example` header; re-check the official wording on the environment-variables page before relying on it (not re-checked in the November 2026 pass).
 
 ## Blobs
 `import { getStore } from "@netlify/blobs"`. `getStore(name)` is site-wide and survives deploys (default region us-east-2); `getDeployStore(name)` is per deploy. Methods: `set`, `setJSON(key, value, { metadata, onlyIfMatch, onlyIfNew })` → `{ modified, etag }`; `get(key, { consistency, type })`; `getWithMetadata`; `getMetadata`; `delete`; `list({ prefix, directories, paginate })`. Opt into `consistency: "strong"` per store or per read.

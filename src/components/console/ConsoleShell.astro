@@ -1,0 +1,40 @@
+---
+// Console page shell. Console isolation (threat model R10.2): this file imports only from
+// src/components/console/ (deny-listed for agents), never a shared layout, component or style,
+// so an approved agent change can't alter the screen the owner approves changes on.
+import "./console.css";
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{title}</title>
+  </head>
+  <body class="c-body">
+    <a class="c-skip" href="#console-root">Skip to content</a>
+    <div class="c-app">
+      <nav class="c-tabbar glass-bar" aria-label="Main">
+        <ul role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/library/">Library</a></li>
+          <li><a href="/library/saved/">Saved</a></li>
+          <li><a href="/library/account/">Account</a></li>
+          <li><a href="/console/" aria-current="page">Console</a></li>
+        </ul>
+      </nav>
+      <main id="console-root" class="c-main" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+    <p id="console-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    <p id="console-alert" class="visually-hidden" role="alert"></p>
+    <script>
+      import "./console.ts";
+    </script>
+  </body>
+</html>

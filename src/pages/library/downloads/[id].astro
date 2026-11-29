@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import BackLink from "../../../components/BackLink.astro";
+import Button from "../../../components/Button.astro";
+import { PILLAR_LABELS, itemMeta } from "../../../lib/site.ts";
+
+export async function getStaticPaths() {
+  return (await getCollection("downloads")).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.summary} active="library">
+  <BackLink href="/library/" label="Library" />
+  <div data-view-slug={entry.id} data-view-type="download"></div>
+  <h1>{d.title}</h1>
+  <p class="meta">{PILLAR_LABELS[d.pillar]} · {itemMeta(d)}</p>
+  <p>{d.summary}</p>
+  <div class="prose"><Content /></div>
+
+  <div class="actions stack">
+    <!-- Served by the session-checked function with Content-Disposition: attachment; the script fetches it so errors show as messages. -->
+    <Button id="download-btn" href={d.file} block download data-slug={entry.id}>
+      {`Download · ${itemMeta(d)}`}
+    </Button>
+    <p id="download-error" class="error" hidden></p>
+    <a id="download-signin" href="/login/" hidden>Sign in again</a>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initDownloadButton } from "../../../lib/download-ui.ts";
+  import { initViewStat } from "../../../lib/stats.ts";
+  initDownloadButton();
+  initViewStat();
+</script>
+
+<style>
+  .meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-callout);
+  }
+  .actions {
+    margin-block: var(--space-8);
+  }
+  .error {
+    color: var(--color-danger);
+    margin: 0;
+  }
+  #download-signin[hidden] {
+    display: none;
+  }
+  #download-signin {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+  }
+</style>
