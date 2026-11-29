@@ -61,6 +61,7 @@ describe("check-build-env SITE_URL (production)", () => {
   test("production with SITE_URL passes; previews and local builds do not need it", () => {
     expect(checkBuildEnv({ CONTEXT: "production", SITE_URL: "https://example.test" })).toEqual([]);
     expect(checkBuildEnv({ CONTEXT: "deploy-preview" })).toEqual([]);
+    expect(checkBuildEnv({ CONTEXT: "production", URL: "https://site.netlify.app" })).toEqual([]);
     expect(checkBuildEnv({})).toEqual([]);
   });
 });

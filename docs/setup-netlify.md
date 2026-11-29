@@ -122,7 +122,7 @@ Scope **Functions only**, marked **secret**. Do not tick Builds or Post processi
 | `AGENT_DAILY_TOKEN_BUDGET` | Functions | `200000` (the default). See Step 5 before you change it. |
 | `SITE_URL` | **Builds and Functions** | Your site's own address, for example `https://your-site.netlify.app` or your custom domain. Use the exact address visitors type. |
 
-`SITE_URL` needs both scopes because the build checks that it is present (a production build fails without it), and the functions use it to allow requests from your own site only.
+`SITE_URL` needs both scopes because the build checks it, and the functions use it to allow requests from your own site only. If `SITE_URL` isn't set, the build and the functions use the site's main Netlify address instead (Netlify's own read-only `URL` variable, for example `https://agents-1.netlify.app`). That's fine while the site lives on its `netlify.app` address. Set `SITE_URL` when you add a custom domain, so the address visitors type is the one that's allowed.
 
 ### 4c. Deploy contexts: keep previews apart from production
 
@@ -278,7 +278,7 @@ Approve commits straight to `main`, and Netlify then publishes the change to the
 The build prints the variable **names** that are wrong. It never prints values.
 
 - **`X is set in the build environment (set its scope to Functions only)`**: the secret `X` also has the Builds scope. Open the variable in Netlify, untick **Builds**, keep **Functions**, save, then trigger a deploy.
-- **`SITE_URL is missing in a production build`**: add `SITE_URL` with the **Builds** and **Functions** scopes (Step 4b), then trigger a deploy.
+- **`SITE_URL is missing in a production build`**: neither `SITE_URL` nor Netlify's own `URL` was available. Add `SITE_URL` with the **Builds** and **Functions** scopes (Step 4b), then trigger a deploy.
 - **`… looks like a secret in a public-prefixed variable`** or **`… (a build hook URL) is set in the build environment`**: remove that variable from the build. Don't rename it to get past the check.
 
 Do not work around the guard. It is what stops a secret being published in the built site.
