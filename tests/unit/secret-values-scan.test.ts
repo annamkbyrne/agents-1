@@ -68,3 +68,15 @@ describe("build env guard on Netlify's free plan (no scoped variables)", () => {
     expect(checkBuildEnv({ PUBLIC_X: SECRET, SITE_URL: "https://x" })).toHaveLength(1);
   });
 });
+
+describe("site address falls back to Netlify's built-in URL", () => {
+  it("a production build passes with only Netlify's URL set", () => {
+    expect(checkBuildEnv({ CONTEXT: "production", URL: "https://agents-1.netlify.app" })).toEqual([]);
+  });
+  it("functions use URL when SITE_URL is not set, and SITE_URL wins when it is", async () => {
+    const { readEnv } = await import("../../netlify/functions/_lib/env.ts");
+    const base = { SESSION_SECRET: "x".repeat(40) };
+    expect(readEnv({ ...base, URL: "https://agents-1.netlify.app" }).SITE_URL).toBe("https://agents-1.netlify.app");
+    expect(readEnv({ ...base, URL: "https://agents-1.netlify.app", SITE_URL: "https://journal.example.com" }).SITE_URL).toBe("https://journal.example.com");
+  });
+});

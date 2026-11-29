@@ -46,7 +46,8 @@ export function readEnv(source: Record<string, string | undefined> = process.env
   }
   const budget = Number.parseInt(source.AGENT_DAILY_TOKEN_BUDGET ?? "", 10);
   let siteUrl: string | undefined;
-  const rawSite = nonEmpty(source.SITE_URL);
+  // SITE_URL if the owner set it, else Netlify's built-in URL (the site's main address, set automatically).
+  const rawSite = nonEmpty(source.SITE_URL) ?? nonEmpty(source.URL);
   if (rawSite) {
     try {
       const u = new URL(rawSite);

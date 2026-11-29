@@ -37,9 +37,11 @@ export function checkBuildEnv(env, { fake = false, strict = false, warnings = []
       else warnings.push(`${name} (a build hook URL) is visible to the build; the value scan covers it`);
     }
   }
-  // Production builds need SITE_URL (CSRF allow-list origin, job callbacks). It is not a secret: scope Builds + Functions.
-  if (env.CONTEXT === "production" && !(typeof env.SITE_URL === "string" && env.SITE_URL.trim() !== "")) {
-    problems.push("SITE_URL is missing in a production build (set it in the Netlify UI, scopes Builds and Functions)");
+  // Production builds need the site's address (CSRF allow-list origin, job callbacks). SITE_URL wins if set;
+  // otherwise Netlify's built-in URL variable (set automatically on every build) is used.
+  const site = [env.SITE_URL, env.URL].find((v) => typeof v === "string" && v.trim() !== "");
+  if (env.CONTEXT === "production" && !site) {
+    problems.push("SITE_URL is missing in a production build and Netlify's URL is not set (set SITE_URL in the Netlify UI)");
   }
   return problems;
 }
